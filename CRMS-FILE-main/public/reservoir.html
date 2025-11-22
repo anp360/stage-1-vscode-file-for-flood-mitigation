@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reservoir Status</title>
+  <style>
+    :root {
+      --bg: #041923;
+      --panel: #062332;
+      --cement: #424952;
+      --cement-dark: #262b32;
+      --water-top: #16b6ff;
+      --water-bottom: #005b9f;
+      --accent: #23c3ff;
+      --text: #e9f7ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #08273a 0, #020910 55%, #000 100%);
+      color: var(--text);
+    }
+
+    .card {
+      width: 1100px;
+      max-width: 100%;
+      padding: 32px 40px 28px;
+      border-radius: 32px;
+      background: radial-gradient(circle at top, #0a3146 0, var(--panel) 40%, #020910 100%);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .percent {
+      text-align: center;
+      font-size: 42px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .labels-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 20px;
+      margin-bottom: 4px;
+      font-size: 14px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(233, 247, 255, 0.7);
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      margin: 0 auto 18px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 4px;
+      color: rgba(233, 247, 255, 0.8);
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 320px;
+      accent-color: var(--accent);
+    }
+
+    .slider-row span.value {
+      width: 50px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">Reservoir Status</div>
+    <div id="percentLabel" class="percent">90%</div>
+
+    <!-- Top IN / OUT labels -->
+    <div class="labels-row">
+      <div>INFLOW</div>
+      <div>OUTFLOW</div>
+    </div>
+
+    <div class="svg-wrapper">
+      <!-- VIEWBOX IS WIDE; EVERYTHING IS 2D SVG -->
+      <svg viewBox="0 0 1000 400" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- BACKGROUND PANEL (optional subtle) -->
+        <defs>
+          <!-- Water clip path (exact basin shape) -->
+          <clipPath id="reservoir-clip">
+            <!-- Inner basin path: flat top + V-like sloping walls + curved base -->
+            <path id="basinPath"
+              d="M 260 140
+                 L 740 140
+                 L 690 290
+                 Q 500 360 310 290
+                 Z" />
+          </clipPath>
+
+          <!-- Vertical mask so water doesn't leak beyond top edge when filling -->
+          <clipPath id="water-rect-clip">
+            <rect id="waterRect" x="250" y="70" width="500" height="270" />
+          </clipPath>
+
+          <!-- Arrowhead marker for pipes -->
+          <marker id="arrowHead" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#bff0ff" />
+          </marker>
+        </defs>
+
+        <!-- DAM STRUCTURE (cement walls) -->
+        <!-- Outer shell -->
+        <path
+          d="M 230 130
+             L 770 130
+             L 720 300
+             Q 500 390 280 300
+             Z"
+          fill="url(#damGradientOuter)"
+          fill-opacity="0.85"
+          stroke="#181c24"
+          stroke-width="6">
+          <animate attributeName="fill" dur="1s" fill="freeze"
+                   from="#373d45" to="#3f4650" />
+        </path>
+
+        <!-- Define gradient via separate element -->
+        <defs>
+          <linearGradient id="damGradientOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4f5864" />
+            <stop offset="100%" stop-color="#262c33" />
+          </linearGradient>
+
+          <linearGradient id="waterGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--water-top)" />
+            <stop offset="100%" stop-color="var(--water-bottom)" />
+          </linearGradient>
+        </defs>
+
+        <!-- INNER BASIN OUTLINE (a slightly inset path to show wall thickness) -->
+        <path
+          d="M 260 140
+             L 740 140
+             L 690 290
+             Q 500 360 310 290
+             Z"
+          fill="#151a20"
+          stroke="#20252d"
+          stroke-width="4" />
+
+        <!-- WATER: rect (with flat top) clipped to basin shape AND rect clip -->
+        <g clip-path="url(#reservoir-clip)">
+          <rect id="waterFill"
+                x="250" y="140" width="500" height="230"
+                fill="url(#waterGradient)" />
+        </g>
+
+        <!-- Simple line to show still water surface -->
+        <line id="waterLine"
+              x1="260" y1="140" x2="740" y2="140"
+              stroke="#bff0ff" stroke-width="3" opacity="0.65" />
+
+        <!-- INFLOW PIPE (top left) -->
+        <g stroke="#bff0ff" stroke-width="6" fill="none" stroke-linecap="round">
+          <!-- Horizontal pipe -->
+          <line x1="210" y1="120" x2="340" y2="120" />
+          <!-- Down into wall -->
+          <line x1="340" y1="120" x2="340" y2="140" />
+          <!-- Flow arrow (little arrow on pipe) -->
+          <line x1="220" y1="120" x2="310" y2="120" marker-end="url(#arrowHead)" />
+        </g>
+
+        <!-- OUTFLOW PIPE (top right) -->
+        <g stroke="#bff0ff" stroke-width="6" fill="none" stroke-linecap="round">
+          <!-- Horizontal pipe -->
+          <line x1="660" y1="120" x2="790" y2="120" />
+          <!-- Up from wall -->
+          <line x1="660" y1="140" x2="660" y2="120" />
+          <!-- Flow arrow -->
+          <line x1="690" y1="120" x2="780" y2="120" marker-end="url(#arrowHead)" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- SIMPLE FILL CONTROL -->
+    <div class="slider-row">
+      <span>Fill level</span>
+      <input id="levelSlider" type="range" min="0" max="100" value="90" />
+      <span class="value" id="sliderValue">90%</span>
+    </div>
+  </div>
+
+  <script>
+    const slider = document.getElementById("levelSlider");
+    const sliderValue = document.getElementById("sliderValue");
+    const percentLabel = document.getElementById("percentLabel");
+    const waterFill = document.getElementById("waterFill");
+    const waterLine = document.getElementById("waterLine");
+
+    function updateWater(level) {
+      // level = 0 -> empty; 100 -> full.
+      const minY = 340; // bottom of basin (rect y + height)
+      const maxY = 140; // top of basin (inner wall top)
+      const waterHeight = 230; // full height of rect
+
+      // Surface y interpolates from bottom to top.
+      const surfaceY = minY - (level / 100) * (minY - maxY);
+
+      // Adjust rectangle so top stays flat at surfaceY.
+      waterFill.setAttribute("y", surfaceY);
+      waterFill.setAttribute("height", minY - surfaceY);
+
+      // Move flat water line to same y.
+      waterLine.setAttribute("y1", surfaceY);
+      waterLine.setAttribute("y2", surfaceY);
+
+      // Labels
+      sliderValue.textContent = level + "%";
+      percentLabel.textContent = level + "%";
+    }
+
+    slider.addEventListener("input", (e) => {
+      updateWater(parseInt(e.target.value, 10));
+    });
+
+    // Initial
+    updateWater(parseInt(slider.value, 10));
+  </script>
+</body>
+</html>

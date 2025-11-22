@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Entry - Dam Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌊 Dam Management System</h1>
+            <p class="subtitle">Data Entry</p>
+        </header>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="data-entry.html" class="active">Data Entry</a>
+            <a href="visualization.html">Visualization</a>
+            <a href="admin.html">Admin Panel</a>
+        </nav>
+
+        <main>
+            <div class="card">
+                <h2>Add New Water Level Reading</h2>
+                <form id="dataEntryForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entryDate">Date of Entry *</label>
+                            <input type="date" id="entryDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="entryTime">Time of Entry *</label>
+                            <input type="time" id="entryTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="waterLevel">Water Level (feet) *</label>
+                            <input type="number" id="waterLevel" step="0.01" placeholder="e.g., 13.46" required>
+                            <small>Enter water level in feet (e.g., 13.46 ft)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="mcft">MCFT (Million Cubic Feet) *</label>
+                            <input type="number" id="mcft" step="0.01" placeholder="e.g., 1261" required>
+                            <small>Enter MCFT value (e.g., 1261 MCFT)</small>
+                        </div>
+                    </div>
+
+                    <div id="previewSection" class="preview-section" style="display: none;">
+                        <h3>📊 Calculated Values Preview</h3>
+                        <div class="preview-grid">
+                            <div class="preview-item">
+                                <span class="preview-label">Previous Reading:</span>
+                                <span class="preview-value" id="prevReading">-</span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Time Difference:</span>
+                                <span class="preview-value" id="timeDiff">-</span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">MCFT Difference:</span>
+                                <span class="preview-value" id="mcftDiff">-</span>
+                            </div>
+                            <div class="preview-item highlight">
+                                <span class="preview-label">Calculated Inflow:</span>
+                                <span class="preview-value" id="calculatedInflow">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" onclick="previewCalculation()" class="btn btn-secondary">Preview Calculation</button>
+                        <button type="submit" class="btn btn-primary">Submit Entry</button>
+                        <button type="reset" class="btn btn-outline">Reset Form</button>
+                    </div>
+                </form>
+
+                <div id="messageBox" class="message-box"></div>
+            </div>
+
+            <div class="card">
+                <h2>Recent Submissions</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Water Level (ft)</th>
+                                <th>MCFT</th>
+                                <th>Inflow (Cusecs)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentSubmissions">
+                            <tr>
+                                <td colspan="5" class="no-data">No recent submissions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 Dam Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="js/data-entry.js"></script>
+</body>
+</html>

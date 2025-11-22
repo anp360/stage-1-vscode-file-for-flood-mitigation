@@ -1,0 +1,14 @@
+<svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#0D1B2A"/>
+  <text x="400" y="70" font-size="60" fill="#45B6FE" font-family="Arial" text-anchor="middle">87%</text>
+  <line x1="120" y1="150" x2="680" y2="150" stroke="#1F2A38" stroke-width="6"/>
+  <text x="120" y="130" fill="#AFC0D2" font-size="22" font-family="Arial">INFLOW</text>
+  <text x="660" y="130" fill="#AFC0D2" font-size="22" font-family="Arial" text-anchor="end">OUTFLOW</text>
+  <line x1="70" y1="150" x2="120" y2="150" stroke="#45B6FE" stroke-width="10" stroke-linecap="round"/>
+  <polygon points="120,145 120,155 140,150" fill="#45B6FE"/>
+  <line x1="680" y1="150" x2="730" y2="150" stroke="#45B6FE" stroke-width="10" stroke-linecap="round"/>
+  <polygon points="730,145 730,155 750,150" fill="#45B6FE"/>
+  <path d="M120 150 C 200 350, 600 350, 680 150" stroke="#2F3B4C" stroke-width="20" fill="#233041"/>
+  <path d="M130 150 C 220 330, 580 330, 670 150 L 670 250 L 130 250 Z" fill="#1FA3F3" opacity="0.9"/>
+  <path d="M150 200 C 220 180, 300 220, 380 200 S 520 220, 650 200" stroke="#64CFFF" stroke-width="5" fill="none" opacity="0.6"/>
+</svg>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualization - Dam Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌊 Dam Management System</h1>
+            <p class="subtitle">Data Visualization</p>
+        </header>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="data-entry.html">Data Entry</a>
+            <a href="visualization.html" class="active">Visualization</a>
+            <a href="admin.html">Admin Panel</a>
+        </nav>
+
+        <main>
+            <div class="card">
+                <h2>Water Level Trends</h2>
+                <canvas id="waterLevelChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>MCFT Trends</h2>
+                <canvas id="mcftChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>Inflow (Cusecs) Trends</h2>
+                <canvas id="inflowChart"></canvas>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2>Statistics Summary</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Average Inflow</span>
+                            <span class="stat-value" id="avgInflow">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Max Inflow</span>
+                            <span class="stat-value" id="maxInflow">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Min Inflow</span>
+                            <span class="stat-value" id="minInflow">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Entries</span>
+                            <span class="stat-value" id="totalEntries">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Current Status</h2>
+                    <div class="current-status">
+                        <div class="status-item">
+                            <span class="status-label">Current Water Level:</span>
+                            <span class="status-value" id="currentWaterLevel">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Current MCFT:</span>
+                            <span class="status-value" id="currentMCFT">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Latest Inflow:</span>
+                            <span class="status-value" id="currentInflow">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 Dam Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="js/visualization.js"></script>
+</body>
+</html>

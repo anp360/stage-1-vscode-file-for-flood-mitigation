@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dam Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Dark Mode Toggle -->
+    <div class="dark-mode-toggle">
+        <label for="darkModeToggle">Dark Mode</label>
+        <div class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle" checked>
+            <span class="slider"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🌊 Dam Management System</h1>
+            <p class="subtitle">Water Level Calculator - Cusecs & MCFT</p>
+        </header>
+
+        <nav>
+            <a href="index.html" class="active">Dashboard</a>
+            <a href="data-entry.html">Data Entry</a>
+            <a href="reservoir-viz.html">Reservoir Viz</a>
+            <a href="visualization.html">Charts</a>
+            <a href="admin.html">Admin Panel</a>
+        </nav>
+
+        <main>
+            <div class="dashboard-grid">
+                <!-- Current Status Card -->
+                <div class="card">
+                    <h2>Current Water Level Status</h2>
+                    <div id="currentStatus" class="status-display">
+                        <div class="stat">
+                            <span class="label">Latest Reading:</span>
+                            <span class="value" id="latestDate">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">Water Level:</span>
+                            <span class="value" id="latestWaterLevel">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">MCFT:</span>
+                            <span class="value" id="latestMCFT">-</span>
+                        </div>
+                        <div class="stat highlight">
+                            <span class="label">Inflow (Cusecs):</span>
+                            <span class="value" id="latestInflow">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Calculator Card -->
+                <div class="card">
+                    <h2>Quick Inflow Calculator</h2>
+                    <div class="calculator">
+                        <div class="form-group">
+                            <label>Previous MCFT:</label>
+                            <input type="number" id="prevMCFT" step="0.01" placeholder="e.g., 1243">
+                        </div>
+                        <div class="form-group">
+                            <label>Previous Date & Time:</label>
+                            <input type="datetime-local" id="prevDateTime">
+                        </div>
+                        <div class="form-group">
+                            <label>Current MCFT:</label>
+                            <input type="number" id="currMCFT" step="0.01" placeholder="e.g., 1261">
+                        </div>
+                        <div class="form-group">
+                            <label>Current Date & Time:</label>
+                            <input type="datetime-local" id="currDateTime">
+                        </div>
+                        <button onclick="calculateInflow()" class="btn btn-primary">Calculate Inflow</button>
+                        <div id="calculatorResult" class="result"></div>
+                    </div>
+                </div>
+
+                <!-- Recent Entries Card -->
+                <div class="card full-width">
+                    <h2>Recent Entries</h2>
+                    <div class="table-container">
+                        <table id="recentEntriesTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Water Level (ft)</th>
+                                    <th>MCFT</th>
+                                    <th>Time Diff (hrs)</th>
+                                    <th>MCFT Diff</th>
+                                    <th>Inflow (Cusecs)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentEntriesBody">
+                                <tr>
+                                    <td colspan="7" class="no-data">Loading data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Formula Explanation Card -->
+                <div class="card full-width">
+                    <h2>📐 Formula Explanation</h2>
+                    <div class="formula-box">
+                        <p class="formula">
+                            Inflow (Cusecs) = (MCFT Difference × 10⁶) ÷ Time Difference (seconds)
+                        </p>
+                        <p class="explanation">
+                            <strong>Example:</strong> If MCFT changes from 1243 to 1261 (difference: 18 MCFT) in 6 hours:
+                        </p>
+                        <ul class="calculation-steps">
+                            <li>MCFT Difference = 1261 - 1243 = 18 MCFT</li>
+                            <li>Time Difference = 6 hours × 3600 seconds = 21,600 seconds</li>
+                            <li>Inflow = (18 × 1,000,000) ÷ 21,600 = <strong>833.33 Cusecs</strong></li>
+                        </ul>
+                        <p class="note">
+                            ⚠️ <strong>Note:</strong> The system automatically calculates time differences between entries, 
+                            so you don't need to assume 24 hours. It works with any time interval (e.g., 6 hours, 10 hours, etc.)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 Dam Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Dark mode toggle functionality
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+
+        // Check for saved dark mode preference
+        const isDarkMode = localStorage.getItem('darkMode') !== 'false';
+        darkModeToggle.checked = isDarkMode;
+        if (!isDarkMode) {
+            body.classList.add('light-mode');
+        }
+
+        darkModeToggle.addEventListener('change', () => {
+            if (darkModeToggle.checked) {
+                body.classList.remove('light-mode');
+                localStorage.setItem('darkMode', 'true');
+            } else {
+                body.classList.add('light-mode');
+                localStorage.setItem('darkMode', 'false');
+            }
+        });
+    </script>
+</body>
+</html>
