@@ -77,49 +77,65 @@
 
                 <!-- Water Tank Visualization (Center) -->
                 <div class="card" style="padding: 32px 20px 24px 20px; background: #182c3a; box-shadow: 0 2px 16px rgba(33,150,243,0.08); border-radius: 18px;">
-                                        <h2 style="text-align: center; font-size: 1.5rem; margin-bottom: 18px; color: #29b6f6; letter-spacing: 1px;">Reservoir Status</h2>
-                                        <div style="display:flex;justify-content:center;align-items:center;">
-                                                <!-- Schematic SVG with animated water waves -->
-                                                <svg width="100%" height="480" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" style="background:#16232f; border-radius:18px;">
-                                                    <rect width="100%" height="100%" fill="#16232f"/>
-                                                    <!-- Reservoir base and walls -->
-                                                    <path d="M120 100 L180 340 Q400 420 620 340 L680 100" stroke="#6c7a89" stroke-width="8" fill="#232f3d"/>
-                                                    <!-- Water fill -->
-                                                    <path id="waterFill" d="M140 150 L200 320 Q400 390 600 320 L660 150 Z" fill="#2196f3" stroke="#64CFFF" stroke-width="3" opacity="0.93"/>
-                                                    <!-- Water surface line -->
-                                                    <line id="waterSurface" x1="140" y1="150" x2="660" y2="150" stroke="#64CFFF" stroke-width="4"/>
-                                                    <!-- Animated water waves -->
-                                                    <g id="waterWavesGroup">
-                                                        <path id="wave1" d="M160 170 Q 240 160 320 170 T 480 170 T 640 170" stroke="#90caf9" stroke-width="4" fill="none" opacity="0.7"/>
-                                                        <path id="wave2" d="M160 175 Q 240 165 320 175 T 480 175 T 640 175" stroke="#45B6FE" stroke-width="2.5" fill="none" opacity="0.5"/>
-                                                    </g>
-                                                    <!-- Top bar -->
-                                                    <rect x="120" y="90" width="560" height="18" rx="4" fill="#232f3d" stroke="#6c7a89" stroke-width="4"/>
-                                                    <!-- Inflow pipes -->
-                                                    <line x1="60" y1="130" x2="120" y2="130" stroke="#6c7a89" stroke-width="7"/>
-                                                    <line x1="60" y1="145" x2="120" y2="145" stroke="#6c7a89" stroke-width="7"/>
-                                                    <!-- Outflow pipes -->
-                                                    <line x1="680" y1="130" x2="740" y2="130" stroke="#6c7a89" stroke-width="7"/>
-                                                    <line x1="680" y1="145" x2="740" y2="145" stroke="#6c7a89" stroke-width="7"/>
-                                                    <!-- Inflow arrow and label -->
-                                                    <text x="120" y="120" font-size="24" fill="#b3c6d6" font-family="Segoe UI, Arial, sans-serif">INFLOW</text>
-                                                    <path d="M80 120 Q70 110 120 110" stroke="#b3c6d6" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
-                                                    <!-- Outflow arrow and label -->
-                                                    <text x="680" y="120" font-size="24" fill="#b3c6d6" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">OUTFLOW</text>
-                                                    <path d="M720 120 Q730 110 680 110" stroke="#b3c6d6" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
-                                                    <!-- Reservoir label -->
-                                                    <text x="400" y="460" font-size="30" fill="#b3c6d6" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">RESERVOIR</text>
-                                                    <!-- Arrowhead marker -->
-                                                    <defs>
-                                                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-                                                            <polygon points="0 0, 10 3.5, 0 7" fill="#b3c6d6" />
-                                                        </marker>
-                                                    </defs>
-                                                    <!-- Percentage at top right -->
-                                                    <text x="670" y="100" font-size="60" fill="#45B6FE" font-family="Segoe UI, Arial, sans-serif" text-anchor="end" font-weight="bold">87%</text>
-                                                </svg>
-                                                    </div>
-                                        </div>
+                    <div class="card-header" style="text-align:center; font-size:1.5rem; margin-bottom:18px; color:#29b6f6; letter-spacing:1px;">Reservoir Status</div>
+                    <div id="percentLabel" class="percent" style="text-align:center; font-size:2.2rem; font-weight:600; margin-bottom:8px; color:#23c3ff;">90%</div>
+                    <div class="labels-row" style="display:flex; justify-content:space-between; padding:0 20px; margin-bottom:4px; font-size:14px; letter-spacing:0.25em; text-transform:uppercase; color:rgba(233,247,255,0.7);">
+                        <!-- Labels moved inside SVG -->
+                    </div>
+                    <div class="svg-wrapper" style="width:100%; margin:0 auto 18px;">
+                        <svg viewBox="0 0 1000 400" width="100%" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <clipPath id="reservoir-clip">
+                                    <path id="basinPath" d="M 260 140 L 740 140 L 690 290 Q 500 360 310 290 Z" />
+                                </clipPath>
+                                <clipPath id="water-rect-clip">
+                                    <rect id="waterRect" x="250" y="70" width="500" height="270" />
+                                </clipPath>
+                                <marker id="arrowHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#bff0ff" />
+                                </marker>
+                            </defs>
+                                <!-- Inflow and Outflow Labels -->
+                                <text x="220" y="110" font-size="18" fill="#23c3ff" font-family="Segoe UI, Arial, sans-serif" text-anchor="start">INFLOW</text>
+                                <text x="750" y="110" font-size="18" fill="#e53935" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">OUTFLOW</text>
+                            <!-- Capacity Line and Labels -->
+                            <line x1="200" y1="140" x2="200" y2="340" stroke="#fbc02d" stroke-width="4" stroke-dasharray="8 6" />
+                            <text x="180" y="140" font-size="16" fill="#fbc02d" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">Full</text>
+                            <text x="180" y="240" font-size="16" fill="#fbc02d" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">50%</text>
+                            <text x="180" y="340" font-size="16" fill="#fbc02d" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">Empty</text>
+                            <path d="M 230 130 L 770 130 L 720 300 Q 500 390 280 300 Z" fill="url(#damGradientOuter)" fill-opacity="0.85" stroke="#181c24" stroke-width="6"></path>
+                            <defs>
+                                <linearGradient id="damGradientOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#4f5864" />
+                                    <stop offset="100%" stop-color="#262c33" />
+                                </linearGradient>
+                                <linearGradient id="waterGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#16b6ff" />
+                                    <stop offset="100%" stop-color="#005b9f" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M 260 140 L 740 140 L 690 290 Q 500 360 310 290 Z" fill="#151a20" stroke="#20252d" stroke-width="4" />
+                            <g clip-path="url(#reservoir-clip)">
+                                <rect id="waterFill" x="250" y="140" width="500" height="230" fill="url(#waterGradient)" />
+                            </g>
+                            <line id="waterLine" x1="260" y1="140" x2="740" y2="140" stroke="#bff0ff" stroke-width="3" opacity="0.65" />
+                            <g stroke="#bff0ff" stroke-width="6" fill="none" stroke-linecap="round">
+                                <line x1="210" y1="120" x2="340" y2="120" />
+                                <line x1="340" y1="120" x2="340" y2="140" />
+                                <line x1="220" y1="120" x2="310" y2="120" marker-end="url(#arrowHead)" />
+                            </g>
+                            <g stroke="#bff0ff" stroke-width="6" fill="none" stroke-linecap="round">
+                                <line x1="660" y1="120" x2="790" y2="120" />
+                                <line x1="660" y1="140" x2="660" y2="120" />
+                                <line x1="690" y1="120" x2="780" y2="120" marker-end="url(#arrowHead)" />
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="slider-row" style="display:flex; align-items:center; gap:12px; justify-content:center; margin-top:4px; color:rgba(233,247,255,0.8); font-size:13px;">
+                        <span>Fill level</span>
+                        <input id="levelSlider" type="range" min="0" max="100" value="90" />
+                        <span class="value" id="sliderValue">90%</span>
+                    </div>
 
                         <line x1="60" y1="80" x2="840" y2="80" stroke="#222" stroke-width="4"/>
                         <text x="850" y="90" font-size="16" fill="#222">Capacity</text>
@@ -131,7 +147,7 @@
                         <text x="700" y="65" font-size="18" fill="#222" id="damCapacityLabel">Dam Capacity: 60</text>
                         <!-- Arrowhead marker -->
                         <defs>
-                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                            <marker id="arrowhead" markerWidth="5" markerHeight="3.5" refX="5" refY="1.75" orient="auto">
                                 <polygon points="0 0, 10 3.5, 0 7" fill="#333" />
                             </marker>
                         </defs>

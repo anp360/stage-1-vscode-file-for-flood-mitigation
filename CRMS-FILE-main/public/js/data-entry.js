@@ -15,28 +15,29 @@ function setCurrentDateTime() {
 async function loadRecentSubmissions() {
     try {
         const response = await fetch(`${API_URL}/data`);
+        if (!response.ok) {
+            throw new Error(`API error: ${response.status} ${response.statusText}`);
+        }
         const data = await response.json();
-        
         const tbody = document.getElementById('recentSubmissions');
-        
-        if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="no-data">No recent submissions</td></tr>';
+        if (!Array.isArray(data) || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="no-data">No recent submissions (API returned empty)</td></tr>';
             return;
         }
-        
         // Show last 5 entries
         const recentData = data.slice(-5).reverse();
-        
         tbody.innerHTML = recentData.map(entry => `
             <tr>
-                <td>${entry.date}</td>
-                <td>${entry.time}</td>
-                <td>${entry.waterLevel} ft</td>
-                <td>${entry.mcft} MCFT</td>
+                <td>${entry.date || entry.dateTime || 'N/A'}</td>
+                <td>${entry.time || 'N/A'}</td>
+                <td>${entry.waterLevel ? entry.waterLevel + ' ft' : 'N/A'}</td>
+                <td>${entry.mcft ? entry.mcft + ' MCFT' : 'N/A'}</td>
                 <td>${entry.inflowCusecs || 'N/A'} cusecs</td>
             </tr>
         `).join('');
     } catch (error) {
+        const tbody = document.getElementById('recentSubmissions');
+        tbody.innerHTML = `<tr><td colspan="5" class="no-data">Error loading submissions: ${error.message}</td></tr>`;
         console.error('Error loading recent submissions:', error);
     }
 }

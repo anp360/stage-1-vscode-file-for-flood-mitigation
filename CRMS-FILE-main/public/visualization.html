@@ -25,6 +25,29 @@
             <div class="card">
                 <h2>Water Level Trends</h2>
                 <canvas id="waterLevelChart"></canvas>
+                <pre id="debugData" style="background:#222;color:#fff;padding:10px;border-radius:8px;max-height:200px;overflow:auto;"></pre>
+            </div>
+
+            <div class="card">
+                <h2>Recent Submissions</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Water Level (ft)</th>
+                                <th>MCFT</th>
+                                <th>Inflow (Cusecs)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentSubmissions">
+                            <tr>
+                                <td colspan="5" class="no-data">No recent submissions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="card">

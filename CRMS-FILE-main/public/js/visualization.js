@@ -11,34 +11,54 @@ async function loadVisualizationData() {
     try {
         const response = await fetch(`${API_URL}/data`);
         const data = await response.json();
-        
+        // Debug output
+        const debugEl = document.getElementById('debugData');
+        if (debugEl) {
+            if (data.length === 0) {
+                debugEl.textContent = 'No data loaded from backend.';
+            } else {
+                debugEl.textContent = JSON.stringify(data, null, 2);
+            }
+        }
+        // Recent submissions table
+        const recentTable = document.getElementById('recentSubmissions');
+        if (recentTable) {
+            if (data.length === 0) {
+                recentTable.innerHTML = '<tr><td colspan="5" class="no-data">No recent submissions</td></tr>';
+            } else {
+                const recentData = data.slice(-5).reverse();
+                recentTable.innerHTML = recentData.map(entry => `
+                    <tr>
+                        <td>${entry.date}</td>
+                        <td>${entry.time}</td>
+                        <td>${entry.waterLevel} ft</td>
+                        <td>${entry.mcft} MCFT</td>
+                        <td>${entry.inflowCusecs || 'N/A'} cusecs</td>
+                    </tr>
+                `).join('');
+            }
+        }
         if (data.length === 0) {
             console.log('No data available for visualization');
             updateEmptyState();
             return;
         }
-        
         // Prepare data for charts
         const labels = data.map(entry => `${entry.date} ${entry.time}`);
         const waterLevels = data.map(entry => entry.waterLevel);
         const mcftValues = data.map(entry => entry.mcft);
         const inflowValues = data.map(entry => entry.inflowCusecs || 0);
-        
         // Create charts
         createWaterLevelChart(labels, waterLevels);
         createMCFTChart(labels, mcftValues);
         createInflowChart(labels, inflowValues);
-        
         // Update statistics
         updateStatistics(data);
         updateCurrentStatus(data);
-        
         // Update water tank visualization
-        updateWaterTank(data);
-        
+        updateReservoirSVG(data[data.length - 1]);
         // Update circular gauge
         updateInflowGauge(data);
-        
         // Update last updated time
         const latest = data[data.length - 1];
         const lastUpdatedEl = document.getElementById('lastUpdated');
@@ -47,6 +67,32 @@ async function loadVisualizationData() {
         }
     } catch (error) {
         console.error('Error loading visualization data:', error);
+    }
+}
+
+// Update SVG structure with latest data
+function updateReservoirSVG(latest) {
+    // Water percent calculation
+    const percent = latest.mcft && MAX_CAPACITY_MCFT ? Math.round((latest.mcft / MAX_CAPACITY_MCFT) * 100) : 0;
+    // Update percent label
+    const percentLabel = document.getElementById('percentLabel');
+    if (percentLabel) percentLabel.textContent = percent + '%';
+    // Update slider and value
+    const slider = document.getElementById('levelSlider');
+    const sliderValue = document.getElementById('sliderValue');
+    if (slider) slider.value = percent;
+    if (sliderValue) sliderValue.textContent = percent + '%';
+    // Update SVG water fill and line
+    const waterFill = document.getElementById('waterFill');
+    const waterLine = document.getElementById('waterLine');
+    if (waterFill && waterLine) {
+        const minY = 340;
+        const maxY = 140;
+        const surfaceY = minY - (percent / 100) * (minY - maxY);
+        waterFill.setAttribute('y', surfaceY);
+        waterFill.setAttribute('height', minY - surfaceY);
+        waterLine.setAttribute('y1', surfaceY);
+        waterLine.setAttribute('y2', surfaceY);
     }
 }
 

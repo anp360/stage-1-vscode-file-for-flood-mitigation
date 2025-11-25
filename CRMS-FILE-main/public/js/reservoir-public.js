@@ -4,36 +4,76 @@ const API_URL = 'http://localhost:3000/api';
 // Maximum capacity in MCFT (Chembarambakkam Reservoir)
 const MAX_CAPACITY_MCFT = 3645; // Full capacity
 
+
 // Load and display reservoir data
 async function loadReservoirData() {
     try {
-        const response = await fetch(`${API_URL}/data`);
-        const data = await response.json();
-        
-        if (data.length === 0) {
+        const response = await fetch(`${API_URL}/data/latest`);
+        const latest = await response.json();
+        if (!latest) {
             updateEmptyState();
             return;
         }
-        
-        const latest = data[data.length - 1];
-        
-        // Update current status
         updateCurrentStatus(latest);
-        
-        // Update water tank visualization
-        updateWaterTank(latest);
-        
-        // Update circular gauge
-        updateInflowGauge(latest);
-        
-        // Update last updated time
+        updateReservoirSVG(latest);
         document.getElementById('lastUpdated').textContent = `${latest.date} at ${latest.time}`;
-        
     } catch (error) {
         console.error('Error loading reservoir data:', error);
         updateEmptyState();
     }
 }
+
+// Update SVG structure with latest data
+function updateReservoirSVG(latest) {
+    // Water percent calculation
+    const percent = latest.mcft && MAX_CAPACITY_MCFT ? Math.round((latest.mcft / MAX_CAPACITY_MCFT) * 100) : 0;
+    // Update percent label
+    const percentLabel = document.getElementById('percentLabel');
+    if (percentLabel) percentLabel.textContent = percent + '%';
+    // Update slider and value
+    const slider = document.getElementById('levelSlider');
+    const sliderValue = document.getElementById('sliderValue');
+    if (slider) slider.value = percent;
+    if (sliderValue) sliderValue.textContent = percent + '%';
+    // Update SVG water fill and line
+    const waterFill = document.getElementById('waterFill');
+    const waterLine = document.getElementById('waterLine');
+    if (waterFill && waterLine) {
+        const minY = 340;
+        const maxY = 140;
+        const surfaceY = minY - (percent / 100) * (minY - maxY);
+        waterFill.setAttribute('y', surfaceY);
+        waterFill.setAttribute('height', minY - surfaceY);
+        waterLine.setAttribute('y1', surfaceY);
+        waterLine.setAttribute('y2', surfaceY);
+    }
+}
+
+// Update on slider change (for demo/manual override)
+document.addEventListener('DOMContentLoaded', () => {
+    loadReservoirData();
+    const slider = document.getElementById('levelSlider');
+    if (slider) {
+        slider.addEventListener('input', (e) => {
+            const percent = parseInt(e.target.value, 10);
+            const percentLabel = document.getElementById('percentLabel');
+            const sliderValue = document.getElementById('sliderValue');
+            if (percentLabel) percentLabel.textContent = percent + '%';
+            if (sliderValue) sliderValue.textContent = percent + '%';
+            const waterFill = document.getElementById('waterFill');
+            const waterLine = document.getElementById('waterLine');
+            if (waterFill && waterLine) {
+                const minY = 340;
+                const maxY = 140;
+                const surfaceY = minY - (percent / 100) * (minY - maxY);
+                waterFill.setAttribute('y', surfaceY);
+                waterFill.setAttribute('height', minY - surfaceY);
+                waterLine.setAttribute('y1', surfaceY);
+                waterLine.setAttribute('y2', surfaceY);
+            }
+        });
+    }
+});
 
 // Update current status display
 function updateCurrentStatus(latest) {
